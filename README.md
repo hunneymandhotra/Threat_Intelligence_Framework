@@ -1,25 +1,20 @@
-# Threat Intel & Recon Framework
+# Vantage Point: Threat Intelligence Model
 
-Automated Passive Reconnaissance and Attack Surface Analyzer. 
+**Vantage Point** is an Attack Surface Management and Threat Intelligence dashboard designed to scan input domains (e.g., `abcd.com`) for their overall security posture.
 
-This tool serves as an OSINT (Open Source Intelligence) and attack surface mapping dashboard. It simulates a multi-layered analysis of a target domain by performing passive DNS queries, identifying subdomains, verifying email security records (SPF/DKIM/DMARC), and scanning for exposed sensitive data.
+## Architecture
+- **Frontend**: HTML5 / CSS3 / Vanilla JS (with modern UI/UX).
+- **Backend (Integration Ready)**: Python + TruffleHog (Designed to consume API endpoints or generated JSON from the backend).
 
-## Features
-- **Passive Reconnaissance Simulation**: Simulates the discovery of subdomains via certificate logs and fuzzing.
-- **Email Security Assessment**: Validates DNS records critical to preventing email spoofing and phishing.
-- **Sensitive Data Exposure Check**: Simulates the scraping of exposed endpoints to detect hardcoded credentials and internal metadata.
-- **Dynamic Report Generation**: Clean, interactive UI with tabs to easily filter between Attack Surface Mapping, Email Security Verification, and Sensitive Data Exposure.
-- **PDF Export**: Generate an instant "Security Report" PDF.
+## Core Features
+1. **Attack Surface Management (Subdomains)**: Discovers and maps subdomains via passive DNS querying and active enumeration to reveal the domain's footprint.
+2. **Core Entity Mapping (WHOIS & MX Lookup)**: Extracts domain registration details and validates Mail Exchange servers and DNSSEC records.
+3. **Hardcoded Secrets Detection (TruffleHog Scanner)**: Simulates the results of a deep TruffleHog scan, exposing hardcoded API keys (AWS, Slack, Stripe, etc.), internal DB URIs, and sensitive metadata leaked across the domain's footprint.
+4. **PDF Reporting**: Generates a well-drafted, professional PDF report of the entire security posture analysis with a single click.
 
-## Tech Stack
-- **HTML5 & CSS3**: Features a responsive layout, modern dark-mode aesthetics, custom CSS variables, and sleek hover animations. No heavy external CSS libraries.
-- **Vanilla JavaScript**: Handles state management, UI tab switching, asynchronous task simulation, mock data generation, and DOM manipulation.
-- **FontAwesome & Google Fonts**: Integrates 'Inter' and 'Fira Code' fonts with FontAwesome icons.
-- **html2pdf.js**: Used for client-side document export.
-
-## Running the Application
+## Running the Dashboard Locally
 1. Clone the repository.
-2. Open `index.html` in your browser.
-3. Enter a target domain (e.g., `example.com`) and click **Start Analysis** to view the results.
+2. Open `index.html` directly in your browser.
+3. Enter a target domain and click **Start Analysis**.
 
-*(Note: Data shown is dynamically generated mock data designed to simulate real-world reconnaissance findings for demonstration purposes.)*
+*(Note: The current frontend uses an internal mock data generator in `app.js` to simulate the analysis flow. This logic is structured to be easily replaced with actual API calls to your Python/TruffleHog backend.)*

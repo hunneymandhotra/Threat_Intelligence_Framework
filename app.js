@@ -63,14 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Simulating the multi-layered analysis steps
         const steps = [
-            "[*] Initializing analysis engine...",
+            "[*] Initializing Vantage Point analysis engine...",
             `[*] Target locked: ${targetDomain}`,
             "[*] Performing passive DNS querying...",
             "[*] Discovering subdomains via public certificate logs...",
-            "[*] Fuzzing for active subdomains...",
-            "[*] Verifying SMTP servers and email DNS records (SPF/DKIM/DMARC)...",
-            "[*] Scraping exposed endpoints for JavaScript files...",
-            "[*] Running pattern-matching algorithms for API keys & credentials...",
+            "[*] Fetching WHOIS domain registration details...",
+            "[*] Checking MX Records and Mail Servers...",
+            "[*] Spinning up TruffleHog scanner...",
+            "[*] Deep-scanning endpoints for hardcoded API keys & credentials...",
             "[*] Aggregating and classifying threat vectors...",
             "[+] Analysis complete."
         ];
@@ -144,33 +144,33 @@ document.addEventListener('DOMContentLoaded', () => {
         ];
 
         // Randomize count to look reactive
-        const emailOptions = [
+        const whoisOptions = [
             {
-                spf: { value: '"v=spf1 include:_spf.google.com ~all"', isSecure: true },
-                dmarc: { value: 'No DMARC record found', isSecure: false },
-                dkim: { value: 'Misconfigured (Syntax Error)', isSecure: false }
+                reg: { value: 'Namecheap, Inc.', isSecure: true },
+                mx: { value: 'ASPMX.L.GOOGLE.COM', isSecure: true },
+                dnssec: { value: 'Unsigned', isSecure: false }
             },
             {
-                spf: { value: '"v=spf1 a mx ?all"', isSecure: false },
-                dmarc: { value: '"v=DMARC1; p=none;"', isSecure: false },
-                dkim: { value: 'Configured Correctly', isSecure: true }
+                reg: { value: 'GoDaddy.com, LLC', isSecure: true },
+                mx: { value: 'mail.hostinger.com', isSecure: true },
+                dnssec: { value: 'Signed and Valid', isSecure: true }
             }
         ];
         
-        const selectedEmail = emailOptions[Math.floor(Math.random() * emailOptions.length)];
-        let emailRiskCount = (!selectedEmail.spf.isSecure ? 1:0) + (!selectedEmail.dmarc.isSecure ? 1:0) + (!selectedEmail.dkim.isSecure ? 1:0);
+        const selectedWhois = whoisOptions[Math.floor(Math.random() * whoisOptions.length)];
+        let emailRiskCount = (!selectedWhois.reg.isSecure ? 1:0) + (!selectedWhois.mx.isSecure ? 1:0) + (!selectedWhois.dnssec.isSecure ? 1:0);
 
         const exposures = [
-            { path: `https://api.${domain}/v1/users`, type: 'Internal Metadata Leaked', snippet: '{"internal_db":"postgres://user:pass@db:5432..."}', severity: 'Critical' },
-            { path: `https://www.${domain}/assets/js/main.bundle.js`, type: 'Hardcoded API Key', snippet: 'const stripe_key = "pk_test_51Iq..."', severity: 'High' },
-            { path: `https://dev.${domain}/.env.backup`, type: 'Exposed Env File', snippet: 'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7...', severity: 'Critical' },
-            { path: `https://staging.${domain}/api/graphql`, type: 'Introspection Enabled', snippet: 'schema { query: Query mutation: Mutation }', severity: 'Medium' }
+            { path: `https://api.${domain}/config.json`, type: 'AWS Access Key', snippet: 'AKIAIOSFODNN7EXAMPLE...', severity: 'Critical' },
+            { path: `https://www.${domain}/assets/js/main.bundle.js`, type: 'Stripe Secret Key', snippet: 'sk_live_51Iq...', severity: 'High' },
+            { path: `https://dev.${domain}/.env.backup`, type: 'Slack Bot Token', snippet: 'xoxb-1234567890-...', severity: 'Critical' },
+            { path: `https://staging.${domain}/api/v1/health`, type: 'Internal DB URI', snippet: 'postgres://admin:pass@db...', severity: 'Medium' }
         ];
 
         // Shuffle exposures and pick a few randomly
         const finalExposures = exposures.sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 1);
 
-        return { subdomains, emailRiskCount, emailSecurity: selectedEmail, exposures: finalExposures };
+        return { subdomains, emailRiskCount, emailSecurity: selectedWhois, exposures: finalExposures };
     }
 
     function populateSubdomains(subdomains) {
@@ -196,20 +196,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function populateEmailSecurity(emailSec) {
+    function populateEmailSecurity(whoisData) {
         const container = document.getElementById('emailSecurityCards');
         if (!container) return;
         container.innerHTML = '';
 
         const records = [
-            { title: 'SPF Record', tooltip: 'Sender Policy Framework', data: emailSec.spf },
-            { title: 'DMARC Record', tooltip: 'Domain-based Message Authentication', data: emailSec.dmarc },
-            { title: 'DKIM Record', tooltip: 'DomainKeys Identified Mail', data: emailSec.dkim }
+            { title: 'Registrar', tooltip: 'Domain Registrar Name', data: whoisData.reg },
+            { title: 'MX Records', tooltip: 'Mail Exchange Servers', data: whoisData.mx },
+            { title: 'DNSSEC', tooltip: 'Domain Name System Security Extensions', data: whoisData.dnssec }
         ];
 
         records.forEach(rec => {
             const icon = rec.data.isSecure ? `<i class="fa-solid fa-check-circle warning" style="color:var(--success)"></i>` : `<i class="fa-solid fa-triangle-exclamation danger"></i>`;
-            const statusMsg = rec.data.isSecure ? `<span style="color:var(--success)">Secure</span>` : `<span style="color:var(--danger)">Vulnerable / Misconfigured</span>`;
+            const statusMsg = rec.data.isSecure ? `<span style="color:var(--success)">Standard</span>` : `<span style="color:var(--danger)">Warning / Missing</span>`;
             
             const card = document.createElement('div');
             card.className = 'record-card';
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.hide-on-print').forEach(el => el.classList.add('hidden'));
 
             // Options for PDF
-            const filename = `Security_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
+            const filename = `Vantage_Point_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
             const opt = {
                 margin:       10,
                 filename:     filename,

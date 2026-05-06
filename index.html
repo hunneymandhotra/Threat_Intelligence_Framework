@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reconnaissance Framework</title>
+    <title>Vantage Point: Threat Intelligence Model</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
             <div class="header-content">
                 <i class="fa-solid fa-radar"></i>
                 <div>
-                    <h1>Threat Intel & Recon Framework</h1>
-                    <p>Automated Passive Reconnaissance and Attack Surface Analyzer</p>
+                    <h1>Vantage Point</h1>
+                    <p>Threat Intelligence Model & Attack Surface Analyzer</p>
                 </div>
             </div>
         </header>
@@ -58,16 +58,16 @@
                         </div>
                     </div>
                     <div class="stat-card warning-card">
-                        <div class="stat-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                        <div class="stat-icon"><i class="fa-solid fa-address-card"></i></div>
                         <div class="stat-data">
-                            <h3>Email Misconfigs</h3>
+                            <h3>DNS Records (MX)</h3>
                             <p class="stat-value warning" id="statEmailRisks">0</p>
                         </div>
                     </div>
                     <div class="stat-card danger-card">
-                        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-icon"><i class="fa-solid fa-key"></i></div>
                         <div class="stat-data">
-                            <h3>Data Exposures</h3>
+                            <h3>Secrets Exposed</h3>
                             <p class="stat-value danger" id="statExposures">0</p>
                         </div>
                     </div>
@@ -75,8 +75,8 @@
 
                 <div class="tabs hide-on-print">
                     <button class="tab-btn active" data-tab="attack-surface">Attack Surface</button>
-                    <button class="tab-btn" data-tab="email-security">Email Security</button>
-                    <button class="tab-btn" data-tab="data-exposure">Data Exposure</button>
+                    <button class="tab-btn" data-tab="email-security">WHOIS & MX Lookup</button>
+                    <button class="tab-btn" data-tab="data-exposure">TruffleHog Scanner</button>
                 </div>
 
                 <!-- Report Sections (always visible on print, toggled by tabs in UI) -->
@@ -104,9 +104,9 @@
 
                 <div class="tab-content hidden" id="email-security">
                     <div class="section-title">
-                        <h3><i class="fa-solid fa-envelope-circle-check"></i> Email Security Verification</h3>
+                        <h3><i class="fa-solid fa-server"></i> WHOIS & MX Lookup</h3>
                     </div>
-                    <p class="section-desc">Analysis of SPF, DKIM, and DMARC DNS records to prevent email spoofing</p>
+                    <p class="section-desc">Extracted domain registration details and Mail Exchange records</p>
                     <div class="cards-container" id="emailSecurityCards">
                         <!-- dynamic -->
                     </div>
@@ -114,16 +114,16 @@
 
                 <div class="tab-content hidden" id="data-exposure">
                     <div class="section-title">
-                        <h3><i class="fa-solid fa-user-secret"></i> Sensitive Data Exposure</h3>
+                        <h3><i class="fa-solid fa-piggy-bank"></i> TruffleHog Secrets Scanner</h3>
                     </div>
-                    <p class="section-desc">Automated scraping results checking for API keys, hardcoded credentials, and metadata</p>
+                    <p class="section-desc">Automated deep-scanning for hardcoded API keys, tokens, and secrets across the domain footprint</p>
                     <div class="table-wrapper">
                         <table id="exposureTable">
                             <thead>
                                 <tr>
-                                    <th>Endpoint / File Path</th>
-                                    <th>Finding Type</th>
-                                    <th>Matched Snippet</th>
+                                    <th>Source / File Path</th>
+                                    <th>Detector Type</th>
+                                    <th>Verified Secret Snippet</th>
                                     <th>Severity</th>
                                 </tr>
                             </thead>
@@ -137,7 +137,7 @@
         </main>
         
         <footer>
-            <p>&copy; <span id="year"></span> Threat Intelligence Dashboard - Confidential Report</p>
+            <p>&copy; <span id="year"></span> Vantage Point - Confidential Report</p>
         </footer>
     </div>
     

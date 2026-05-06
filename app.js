@@ -41,15 +41,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Enter') startScan();
     });
 
-    function isValidTransaction(tx) {
-        // Basic validation for transaction ID (e.g. TXN-12345 or just digits)
-        return tx.length > 3;
+    function isValidDomain(domain) {
+        // Basic regex for domain validation
+        const regex = /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.[a-zA-Z]{2,}$/;
+        return regex.test(domain);
     }
 
     async function startScan() {
         if (!domainInput) return;
-        const targetTx = domainInput.value.trim();
-        if (!targetTx || !isValidTransaction(targetTx)) {
+        const targetDomain = domainInput.value.trim().toLowerCase();
+        if (!targetDomain || !isValidDomain(targetDomain)) {
             if (errorMsg) errorMsg.classList.remove('hidden');
             return;
         }
@@ -62,15 +63,15 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Simulating the multi-layered analysis steps
         const steps = [
-            "[*] Initializing ensemble learning models...",
-            `[*] Target locked: ${targetTx}`,
-            "[*] Fetching transaction history and context...",
-            "[*] Running Random Forest classifier...",
-            "[*] Running Gradient Boosting analysis (XGBoost)...",
-            "[*] Cross-validating with Isolation Forest...",
-            "[*] Evaluating transaction behavioral patterns...",
-            "[*] Checking against known fraud signatures...",
-            "[*] Aggregating risk scores...",
+            "[*] Initializing analysis engine...",
+            `[*] Target locked: ${targetDomain}`,
+            "[*] Performing passive DNS querying...",
+            "[*] Discovering subdomains via public certificate logs...",
+            "[*] Fuzzing for active subdomains...",
+            "[*] Verifying SMTP servers and email DNS records (SPF/DKIM/DMARC)...",
+            "[*] Scraping exposed endpoints for JavaScript files...",
+            "[*] Running pattern-matching algorithms for API keys & credentials...",
+            "[*] Aggregating and classifying threat vectors...",
             "[+] Analysis complete."
         ];
 
@@ -97,116 +98,118 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         await simulateDelay(500);
-        showResults(targetTx);
+        showResults(targetDomain);
     }
 
     function simulateDelay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    function showResults(tx) {
+    function showResults(domain) {
         if (loadingSection) loadingSection.classList.add('hidden');
         if (resultsSection) resultsSection.classList.remove('hidden');
         
         // Populate header
         const targetEl = document.getElementById('targetDomainDisplay');
-        if (targetEl) targetEl.textContent = tx;
+        if (targetEl) targetEl.textContent = domain;
         const now = new Date();
         const dateEl = document.getElementById('scanDateDisplay');
-        if (dateEl) dateEl.textContent = `Analyzed on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`;
+        if (dateEl) dateEl.textContent = `Assessed on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`;
 
         // Generate synthetic mock data based on domain
-        const mockData = generateMockData(tx);
+        const mockData = generateMockData(domain);
         
         // Update stats
         const statSub = document.getElementById('statSubdomains');
         const statEmail = document.getElementById('statEmailRisks');
         const statExp = document.getElementById('statExposures');
-        if (statSub) {
-            statSub.textContent = mockData.riskScore;
-            if (mockData.riskScore > 80) statSub.className = "stat-value danger";
-            else if (mockData.riskScore > 50) statSub.className = "stat-value warning";
-            else statSub.className = "stat-value";
-        }
-        if (statEmail) statEmail.textContent = mockData.anomalies;
-        if (statExp) statExp.textContent = mockData.confidence + "%";
+        if (statSub) statSub.textContent = mockData.subdomains.length;
+        if (statEmail) statEmail.textContent = mockData.emailRiskCount;
+        if (statExp) statExp.textContent = mockData.exposures.length;
         
         // Populate tables and cards
-        populateTransactionDetails(mockData.details);
-        populateModelPredictions(mockData.models);
-        populateRiskFactors(mockData.riskFactors);
+        populateSubdomains(mockData.subdomains);
+        populateEmailSecurity(mockData.emailSecurity);
+        populateExposures(mockData.exposures);
     }
 
-    function generateMockData(tx) {
-        const isHighRisk = Math.random() > 0.5;
-        const riskScore = isHighRisk ? Math.floor(Math.random() * 20 + 80) : Math.floor(Math.random() * 30 + 10);
-        const anomalies = isHighRisk ? Math.floor(Math.random() * 4 + 2) : 0;
-        const confidence = (Math.random() * 5 + 94).toFixed(1);
-
-        const details = [
-            { field: 'Amount', value: '$1,249.99', type: 'Financial', status: isHighRisk ? 403 : 200 },
-            { field: 'Merchant Category', value: 'Electronics', type: 'Categorical', status: 200 },
-            { field: 'Location', value: 'IP: 192.168.1.45 (New Device)', type: 'Contextual', status: isHighRisk ? 401 : 200 },
-            { field: 'Time', value: '03:14 AM Local Time', type: 'Temporal', status: isHighRisk ? 403 : 200 },
-            { field: 'Distance from Home', value: '450 Miles', type: 'Geospatial', status: isHighRisk ? 401 : 200 }
+    function generateMockData(domain) {
+        // Realistic synthetic data generation
+        const subdomains = [
+            { name: `www.${domain}`, ip: '104.21.5.122', server: 'Cloudflare', status: parseInt(Math.random() * 10) > 8 ? 403 : 200 },
+            { name: `api.${domain}`, ip: '34.201.32.14', server: 'AWS EC2', status: 200 },
+            { name: `dev.${domain}`, ip: '192.168.1.1', server: 'Nginx/1.18.0', status: 401 },
+            { name: `staging.${domain}`, ip: '13.235.12.9', server: 'Apache/2.4', status: 200 },
+            { name: `VPN.${domain}`, ip: '45.76.12.98', server: 'OpenVPN', status: 403 }
         ];
 
-        const models = [
+        // Randomize count to look reactive
+        const emailOptions = [
             {
-                rf: { value: `Score: ${(riskScore + Math.random()*5 - 2).toFixed(1)} / 100`, isSecure: !isHighRisk },
-                xgb: { value: `Score: ${(riskScore + Math.random()*5 - 2).toFixed(1)} / 100`, isSecure: !isHighRisk },
-                iforest: { value: isHighRisk ? 'Anomaly Detected (Outlier)' : 'Normal Transaction', isSecure: !isHighRisk }
+                spf: { value: '"v=spf1 include:_spf.google.com ~all"', isSecure: true },
+                dmarc: { value: 'No DMARC record found', isSecure: false },
+                dkim: { value: 'Misconfigured (Syntax Error)', isSecure: false }
+            },
+            {
+                spf: { value: '"v=spf1 a mx ?all"', isSecure: false },
+                dmarc: { value: '"v=DMARC1; p=none;"', isSecure: false },
+                dkim: { value: 'Configured Correctly', isSecure: true }
             }
         ];
+        
+        const selectedEmail = emailOptions[Math.floor(Math.random() * emailOptions.length)];
+        let emailRiskCount = (!selectedEmail.spf.isSecure ? 1:0) + (!selectedEmail.dmarc.isSecure ? 1:0) + (!selectedEmail.dkim.isSecure ? 1:0);
 
-        const riskFactors = isHighRisk ? [
-            { feature: 'Time of Day', value: '03:14 AM', expected: '08:00 AM - 10:00 PM', impact: 'High' },
-            { feature: 'IP Location', value: 'Unknown IP', expected: 'Known Home/Work IP', impact: 'Critical' },
-            { feature: 'Transaction Amount', value: '$1,249.99', expected: '< $500.00 (Historical)', impact: 'Medium' }
-        ] : [
-            { feature: 'Merchant', value: 'Familiar', expected: 'Familiar', impact: 'Low' }
+        const exposures = [
+            { path: `https://api.${domain}/v1/users`, type: 'Internal Metadata Leaked', snippet: '{"internal_db":"postgres://user:pass@db:5432..."}', severity: 'Critical' },
+            { path: `https://www.${domain}/assets/js/main.bundle.js`, type: 'Hardcoded API Key', snippet: 'const stripe_key = "pk_test_51Iq..."', severity: 'High' },
+            { path: `https://dev.${domain}/.env.backup`, type: 'Exposed Env File', snippet: 'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7...', severity: 'Critical' },
+            { path: `https://staging.${domain}/api/graphql`, type: 'Introspection Enabled', snippet: 'schema { query: Query mutation: Mutation }', severity: 'Medium' }
         ];
 
-        return { riskScore, anomalies, confidence, details, models: models[0], riskFactors };
+        // Shuffle exposures and pick a few randomly
+        const finalExposures = exposures.sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 1);
+
+        return { subdomains, emailRiskCount, emailSecurity: selectedEmail, exposures: finalExposures };
     }
 
-    function populateTransactionDetails(details) {
+    function populateSubdomains(subdomains) {
         const tbody = document.querySelector('#subdomainTable tbody');
         if (!tbody) return;
         tbody.innerHTML = '';
         
-        details.forEach(det => {
+        subdomains.forEach(sub => {
             let statusBadge = '';
-            if (det.status === 200) statusBadge = `<span class="badge badge-success">Normal</span>`;
-            else if (det.status === 403) statusBadge = `<span class="badge badge-warning">Unusual</span>`;
-            else if (det.status === 401) statusBadge = `<span class="badge badge-danger">Suspicious</span>`;
-            else statusBadge = `<span class="badge badge-neutral">${det.status}</span>`;
+            if (sub.status === 200) statusBadge = `<span class="badge badge-success">200 OK</span>`;
+            else if (sub.status === 403) statusBadge = `<span class="badge badge-warning">403 Forbidden</span>`;
+            else if (sub.status === 401) statusBadge = `<span class="badge badge-danger">401 Auth Req</span>`;
+            else statusBadge = `<span class="badge badge-neutral">${sub.status}</span>`;
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${det.field}</strong></td>
-                <td><span class="code-snippet" style="color:var(--text-main); border:none; padding:0;">${det.value}</span></td>
-                <td>${det.type}</td>
+                <td><strong>${sub.name}</strong></td>
+                <td><span class="code-snippet" style="color:var(--text-main); border:none; padding:0;">${sub.ip}</span></td>
+                <td>${sub.server}</td>
                 <td>${statusBadge}</td>
             `;
             tbody.appendChild(tr);
         });
     }
 
-    function populateModelPredictions(modelsData) {
+    function populateEmailSecurity(emailSec) {
         const container = document.getElementById('emailSecurityCards');
         if (!container) return;
         container.innerHTML = '';
 
         const records = [
-            { title: 'Random Forest', tooltip: 'Ensemble decision trees model', data: modelsData.rf },
-            { title: 'XGBoost', tooltip: 'Extreme Gradient Boosting', data: modelsData.xgb },
-            { title: 'Isolation Forest', tooltip: 'Anomaly detection model', data: modelsData.iforest }
+            { title: 'SPF Record', tooltip: 'Sender Policy Framework', data: emailSec.spf },
+            { title: 'DMARC Record', tooltip: 'Domain-based Message Authentication', data: emailSec.dmarc },
+            { title: 'DKIM Record', tooltip: 'DomainKeys Identified Mail', data: emailSec.dkim }
         ];
 
         records.forEach(rec => {
             const icon = rec.data.isSecure ? `<i class="fa-solid fa-check-circle warning" style="color:var(--success)"></i>` : `<i class="fa-solid fa-triangle-exclamation danger"></i>`;
-            const statusMsg = rec.data.isSecure ? `<span style="color:var(--success)">Low Risk</span>` : `<span style="color:var(--danger)">High Risk Flag</span>`;
+            const statusMsg = rec.data.isSecure ? `<span style="color:var(--success)">Secure</span>` : `<span style="color:var(--danger)">Vulnerable / Misconfigured</span>`;
             
             const card = document.createElement('div');
             card.className = 'record-card';
@@ -224,29 +227,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function populateRiskFactors(riskFactors) {
+    function populateExposures(exposures) {
         const tbody = document.querySelector('#exposureTable tbody');
         if (!tbody) return;
         tbody.innerHTML = '';
         
-        if (riskFactors.length === 0 || riskFactors[0].impact === 'Low') {
+        if (exposures.length === 0) {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td colspan="4" style="text-align:center; color:var(--text-muted);">No significant risk factors found.</td>`;
+            tr.innerHTML = `<td colspan="4" style="text-align:center; color:var(--text-muted);">No sensitive exposures found based on active scans.</td>`;
             tbody.appendChild(tr);
             return;
         }
         
-        riskFactors.forEach(rf => {
+        exposures.forEach(exp => {
             let severityBadge = '';
-            if (rf.impact === 'Critical') severityBadge = `<span class="badge badge-danger">Critical</span>`;
-            else if (rf.impact === 'High') severityBadge = `<span class="badge badge-warning" style="background:rgba(239,68,68,0.5); color:#fff;">High</span>`;
+            if (exp.severity === 'Critical') severityBadge = `<span class="badge badge-danger">Critical</span>`;
+            else if (exp.severity === 'High') severityBadge = `<span class="badge badge-warning" style="background:rgba(239,68,68,0.5); color:#fff;">High</span>`;
             else severityBadge = `<span class="badge badge-warning">Medium</span>`;
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><span style="word-break: break-all;">${rf.feature}</span></td>
-                <td><strong>${rf.value}</strong></td>
-                <td><span class="code-snippet">${escapeHtml(rf.expected)}</span></td>
+                <td><span style="word-break: break-all;">${exp.path}</span></td>
+                <td><strong>${exp.type}</strong></td>
+                <td><span class="code-snippet">${escapeHtml(exp.snippet)}</span></td>
                 <td>${severityBadge}</td>
             `;
             tbody.appendChild(tr);
@@ -280,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.hide-on-print').forEach(el => el.classList.add('hidden'));
 
             // Options for PDF
-            const filename = `Fraud_Analysis_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
+            const filename = `Security_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
             const opt = {
                 margin:       10,
                 filename:     filename,

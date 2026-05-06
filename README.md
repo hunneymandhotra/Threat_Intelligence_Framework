@@ -1,30 +1,25 @@
-# Ensemble Fraud Detection System - Dashboard
+# Threat Intel & Recon Framework
 
-This is the frontend dashboard for the **Ensemble Fraud Detection System**, built to analyze credit card transactions in real-time and provide risk assessments based on machine learning ensemble models (Random Forest, XGBoost, Isolation Forest).
+Automated Passive Reconnaissance and Attack Surface Analyzer. 
+
+This tool serves as an OSINT (Open Source Intelligence) and attack surface mapping dashboard. It simulates a multi-layered analysis of a target domain by performing passive DNS queries, identifying subdomains, verifying email security records (SPF/DKIM/DMARC), and scanning for exposed sensitive data.
 
 ## Features
-- **Real-Time Analysis Simulation**: Watch the terminal seamlessly execute ML analysis steps as it pulls transaction data and aggregates model scores.
-- **Risk Assessment Grid**: Clean, glanceable metrics for the transaction's overall Risk Score, Anomalies Detected, and Model Confidence.
-- **Detailed Breakdowns**: 
-  - **Transaction Details**: Understand the specific financial, categorical, and geospatial features of the transaction.
-  - **Model Predictions**: See how each individual ML model voted on the transaction.
-  - **Risk Factors**: Identify exactly which features triggered anomaly alerts (e.g., unusual time, suspicious IP location).
-- **PDF Export**: Generate an instant, formatted "Fraud Analysis Report" with a click of a button.
+- **Passive Reconnaissance Simulation**: Simulates the discovery of subdomains via certificate logs and fuzzing.
+- **Email Security Assessment**: Validates DNS records critical to preventing email spoofing and phishing.
+- **Sensitive Data Exposure Check**: Simulates the scraping of exposed endpoints to detect hardcoded credentials and internal metadata.
+- **Dynamic Report Generation**: Clean, interactive UI with tabs to easily filter between Attack Surface Mapping, Email Security Verification, and Sensitive Data Exposure.
+- **PDF Export**: Generate an instant "Security Report" PDF.
 
 ## Tech Stack
-- **HTML5 & CSS3**: Custom-built with modern, dark-mode styling and glassmorphism elements. No heavy CSS frameworks used.
-- **Vanilla JavaScript**: Handles all the dynamic rendering, mock data generation, tab switching, and terminal animations without the need for external libraries like React or Vue.
-- **FontAwesome & Google Fonts**: Inter (UI font) and Fira Code (monospace terminal font).
-- **html2pdf.js**: Used for client-side PDF report generation.
+- **HTML5 & CSS3**: Features a responsive layout, modern dark-mode aesthetics, custom CSS variables, and sleek hover animations. No heavy external CSS libraries.
+- **Vanilla JavaScript**: Handles state management, UI tab switching, asynchronous task simulation, mock data generation, and DOM manipulation.
+- **FontAwesome & Google Fonts**: Integrates 'Inter' and 'Fira Code' fonts with FontAwesome icons.
+- **html2pdf.js**: Used for client-side document export.
 
-## How to Run Locally
+## Running the Application
 1. Clone the repository.
-2. Open `index.html` directly in your favorite web browser (no build steps or package installations required).
-3. Alternatively, serve it via a local development server:
-   ```bash
-   python3 -m http.server 8000
-   ```
-   Then navigate to `http://localhost:8000`.
+2. Open `index.html` in your browser.
+3. Enter a target domain (e.g., `example.com`) and click **Start Analysis** to view the results.
 
-## Usage
-Simply enter any Transaction ID (e.g., `TXN-82914`) into the search bar and click **Analyze Transaction**. The dashboard will simulate the analysis and present a complete risk breakdown. Note that the data currently generated is randomized mock data intended to demonstrate both "Normal" and "High Risk" UI states.
+*(Note: Data shown is dynamically generated mock data designed to simulate real-world reconnaissance findings for demonstration purposes.)*

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ensemble Fraud Detection System</title>
+    <title>Reconnaissance Framework</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -12,10 +12,10 @@
     <div class="container" id="report-container">
         <header>
             <div class="header-content">
-                <i class="fa-solid fa-shield-halved"></i>
+                <i class="fa-solid fa-radar"></i>
                 <div>
-                    <h1>Ensemble Fraud Detection System</h1>
-                    <p>Real-time Credit Card Transaction Analysis and Risk Assessment</p>
+                    <h1>Threat Intel & Recon Framework</h1>
+                    <p>Automated Passive Reconnaissance and Attack Surface Analyzer</p>
                 </div>
             </div>
         </header>
@@ -23,10 +23,10 @@
         <main>
             <section class="scan-section hide-on-print">
                 <div class="input-group">
-                    <input type="text" id="domainInput" placeholder="Enter Transaction ID (e.g., TXN-94821)" autocomplete="off">
-                    <button id="scanBtn"><i class="fa-solid fa-search"></i> Analyze Transaction</button>
+                    <input type="text" id="domainInput" placeholder="Enter target domain (e.g., example.com)" autocomplete="off">
+                    <button id="scanBtn"><i class="fa-solid fa-search"></i> Start Analysis</button>
                 </div>
-                <div class="error-msg hidden" id="errorMsg">Please enter a valid Transaction ID.</div>
+                <div class="error-msg hidden" id="errorMsg">Please enter a valid domain name.</div>
             </section>
 
             <section id="loadingSection" class="hidden hide-on-print">
@@ -43,7 +43,7 @@
             <section id="resultsSection" class="hidden">
                 <div class="results-header">
                     <div>
-                        <h2>Transaction Profile: <span id="targetDomainDisplay" class="highlight-text"></span></h2>
+                        <h2>Target Profile: <span id="targetDomainDisplay" class="highlight-text"></span></h2>
                         <span class="scan-date" id="scanDateDisplay"></span>
                     </div>
                     <button id="btnExportPdf" class="btn-secondary hide-on-print"><i class="fa-solid fa-file-pdf"></i> Download Report</button>
@@ -51,47 +51,47 @@
                 
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="stat-icon"><i class="fa-solid fa-globe"></i></div>
                         <div class="stat-data">
-                            <h3>Risk Score</h3>
+                            <h3>Subdomains</h3>
                             <p class="stat-value" id="statSubdomains">0</p>
                         </div>
                     </div>
                     <div class="stat-card warning-card">
-                        <div class="stat-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <div class="stat-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
                         <div class="stat-data">
-                            <h3>Anomalies Detected</h3>
+                            <h3>Email Misconfigs</h3>
                             <p class="stat-value warning" id="statEmailRisks">0</p>
                         </div>
                     </div>
                     <div class="stat-card danger-card">
-                        <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+                        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                         <div class="stat-data">
-                            <h3>Model Confidence</h3>
+                            <h3>Data Exposures</h3>
                             <p class="stat-value danger" id="statExposures">0</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="tabs hide-on-print">
-                    <button class="tab-btn active" data-tab="attack-surface">Transaction Details</button>
-                    <button class="tab-btn" data-tab="email-security">Model Predictions</button>
-                    <button class="tab-btn" data-tab="data-exposure">Risk Factors</button>
+                    <button class="tab-btn active" data-tab="attack-surface">Attack Surface</button>
+                    <button class="tab-btn" data-tab="email-security">Email Security</button>
+                    <button class="tab-btn" data-tab="data-exposure">Data Exposure</button>
                 </div>
 
                 <!-- Report Sections (always visible on print, toggled by tabs in UI) -->
                 <div class="tab-content" id="attack-surface">
                     <div class="section-title">
-                        <h3><i class="fa-solid fa-list"></i> Transaction Details</h3>
+                        <h3><i class="fa-solid fa-sitemap"></i> Attack Surface Mapping</h3>
                     </div>
-                    <p class="section-desc">Extracted context from current transaction data stream</p>
+                    <p class="section-desc">Discovered subdomains via passive DNS querying and active enumeration</p>
                     <div class="table-wrapper">
                         <table id="subdomainTable">
                             <thead>
                                 <tr>
-                                    <th>Field</th>
-                                    <th>Value</th>
-                                    <th>Type</th>
+                                    <th>Subdomain</th>
+                                    <th>IP Address</th>
+                                    <th>Server / Tech</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -104,9 +104,9 @@
 
                 <div class="tab-content hidden" id="email-security">
                     <div class="section-title">
-                        <h3><i class="fa-solid fa-brain"></i> Model Predictions</h3>
+                        <h3><i class="fa-solid fa-envelope-circle-check"></i> Email Security Verification</h3>
                     </div>
-                    <p class="section-desc">Outputs from individual machine learning models in the ensemble</p>
+                    <p class="section-desc">Analysis of SPF, DKIM, and DMARC DNS records to prevent email spoofing</p>
                     <div class="cards-container" id="emailSecurityCards">
                         <!-- dynamic -->
                     </div>
@@ -114,17 +114,17 @@
 
                 <div class="tab-content hidden" id="data-exposure">
                     <div class="section-title">
-                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Top Risk Factors</h3>
+                        <h3><i class="fa-solid fa-user-secret"></i> Sensitive Data Exposure</h3>
                     </div>
-                    <p class="section-desc">Key features contributing to the transaction's overall risk score</p>
+                    <p class="section-desc">Automated scraping results checking for API keys, hardcoded credentials, and metadata</p>
                     <div class="table-wrapper">
                         <table id="exposureTable">
                             <thead>
                                 <tr>
-                                    <th>Feature / Dimension</th>
-                                    <th>Observed Value</th>
-                                    <th>Threshold / Expectation</th>
-                                    <th>Impact</th>
+                                    <th>Endpoint / File Path</th>
+                                    <th>Finding Type</th>
+                                    <th>Matched Snippet</th>
+                                    <th>Severity</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -137,7 +137,7 @@
         </main>
         
         <footer>
-            <p>&copy; <span id="year"></span> Fraud Detection Dashboard - Confidential Report</p>
+            <p>&copy; <span id="year"></span> Threat Intelligence Dashboard - Confidential Report</p>
         </footer>
     </div>
     

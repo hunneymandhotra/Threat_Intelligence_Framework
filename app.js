@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function startScan() {
         if (!domainInput) return;
-        const targetTx = domainInput.value.trim().toUpperCase();
+        const targetTx = domainInput.value.trim();
         if (!targetTx || !isValidTransaction(targetTx)) {
             if (errorMsg) errorMsg.classList.remove('hidden');
             return;

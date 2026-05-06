@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ensemble Fraud Detection System</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container" id="report-container">
+        <header>
+            <div class="header-content">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                    <h1>Ensemble Fraud Detection System</h1>
+                    <p>Real-time Credit Card Transaction Analysis and Risk Assessment</p>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <section class="scan-section hide-on-print">
+                <div class="input-group">
+                    <input type="text" id="domainInput" placeholder="Enter Transaction ID (e.g., TXN-94821)" autocomplete="off">
+                    <button id="scanBtn"><i class="fa-solid fa-search"></i> Analyze Transaction</button>
+                </div>
+                <div class="error-msg hidden" id="errorMsg">Please enter a valid Transaction ID.</div>
+            </section>
+
+            <section id="loadingSection" class="hidden hide-on-print">
+                <div class="terminal-loader">
+                    <ul id="loaderTextList">
+                        <li>[*] Initializing analysis engine...</li>
+                    </ul>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="resultsSection" class="hidden">
+                <div class="results-header">
+                    <div>
+                        <h2>Transaction Profile: <span id="targetDomainDisplay" class="highlight-text"></span></h2>
+                        <span class="scan-date" id="scanDateDisplay"></span>
+                    </div>
+                    <button id="btnExportPdf" class="btn-secondary hide-on-print"><i class="fa-solid fa-file-pdf"></i> Download Report</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="stat-data">
+                            <h3>Risk Score</h3>
+                            <p class="stat-value" id="statSubdomains">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card warning-card">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <div class="stat-data">
+                            <h3>Anomalies Detected</h3>
+                            <p class="stat-value warning" id="statEmailRisks">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card danger-card">
+                        <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+                        <div class="stat-data">
+                            <h3>Model Confidence</h3>
+                            <p class="stat-value danger" id="statExposures">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabs hide-on-print">
+                    <button class="tab-btn active" data-tab="attack-surface">Transaction Details</button>
+                    <button class="tab-btn" data-tab="email-security">Model Predictions</button>
+                    <button class="tab-btn" data-tab="data-exposure">Risk Factors</button>
+                </div>
+
+                <!-- Report Sections (always visible on print, toggled by tabs in UI) -->
+                <div class="tab-content" id="attack-surface">
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-list"></i> Transaction Details</h3>
+                    </div>
+                    <p class="section-desc">Extracted context from current transaction data stream</p>
+                    <div class="table-wrapper">
+                        <table id="subdomainTable">
+                            <thead>
+                                <tr>
+                                    <th>Field</th>
+                                    <th>Value</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content hidden" id="email-security">
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-brain"></i> Model Predictions</h3>
+                    </div>
+                    <p class="section-desc">Outputs from individual machine learning models in the ensemble</p>
+                    <div class="cards-container" id="emailSecurityCards">
+                        <!-- dynamic -->
+                    </div>
+                </div>
+
+                <div class="tab-content hidden" id="data-exposure">
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Top Risk Factors</h3>
+                    </div>
+                    <p class="section-desc">Key features contributing to the transaction's overall risk score</p>
+                    <div class="table-wrapper">
+                        <table id="exposureTable">
+                            <thead>
+                                <tr>
+                                    <th>Feature / Dimension</th>
+                                    <th>Observed Value</th>
+                                    <th>Threshold / Expectation</th>
+                                    <th>Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; <span id="year"></span> Fraud Detection Dashboard - Confidential Report</p>
+        </footer>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

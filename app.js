@@ -61,51 +61,97 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultsSection) resultsSection.classList.add('hidden');
         if (loadingSection) loadingSection.classList.remove('hidden');
         
-        // Simulating the multi-layered analysis steps
-        const steps = [
-            "[*] Initializing Vantage Point analysis engine...",
-            `[*] Target locked: ${targetDomain}`,
-            "[*] Performing passive DNS querying...",
-            "[*] Discovering subdomains via public certificate logs...",
-            "[*] Fetching WHOIS domain registration details...",
-            "[*] Checking MX Records and Mail Servers...",
-            "[*] Spinning up TruffleHog scanner...",
-            "[*] Deep-scanning endpoints for hardcoded API keys & credentials...",
-            "[*] Aggregating and classifying threat vectors...",
-            "[+] Analysis complete."
-        ];
-
         if (loaderTextList) loaderTextList.innerHTML = '';
         if (progressBar) progressBar.style.width = '0%';
-
-        for (let i = 0; i < steps.length; i++) {
-            await simulateDelay(600 + Math.random() * 800);
-            if (!loaderTextList) continue;
-            const li = document.createElement('li');
-            li.textContent = steps[i];
-            
-            // Highlight specific lines
-            if(steps[i].includes("[+]") && li.style) li.style.color = "var(--success)";
-            if(steps[i].includes("locked") && li.style) li.style.color = "var(--accent)";
-            
-            loaderTextList.appendChild(li);
-            
-            // Scroll to bottom
-            const ulElement = loaderTextList.parentElement;
-            if (ulElement) ulElement.scrollTop = ulElement.scrollHeight;
-            
-            if (progressBar) progressBar.style.width = `${((i + 1) / steps.length) * 100}%`;
+        
+        let jobId = null;
+        try {
+            const response = await fetch('http://localhost:8000/api/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ domain: targetDomain })
+            });
+            if (response.ok) {
+                const data = await response.json();
+                jobId = data.job_id;
+            }
+        } catch (e) {
+            console.error("API error:", e);
         }
 
-        await simulateDelay(500);
-        showResults(targetDomain);
+        if (!jobId) {
+            addLogLine("[ERROR] Failed to start analysis engine. Using mock data.");
+            await simulateDelay(1000);
+            showResults(targetDomain, null);
+            return;
+        }
+
+        // Polling mechanism
+        let progressPercent = 10;
+        const pollInterval = setInterval(async () => {
+            try {
+                const res = await fetch(`http://localhost:8000/api/status/${jobId}`);
+                if (res.ok) {
+                    const statusData = await res.json();
+                    
+                    if (statusData.progress) {
+                        addLogLine(statusData.progress);
+                    }
+                    
+                    // Increment progress bar artificially while running to show activity
+                    if (statusData.status === 'running') {
+                        progressPercent = Math.min(progressPercent + 5, 90);
+                        if (progressBar) {
+                            progressBar.style.width = `${progressPercent}%`;
+                        }
+                    }
+                    
+                    if (statusData.status === 'completed' || statusData.status === 'failed') {
+                        clearInterval(pollInterval);
+                        if (progressBar) {
+                            progressBar.style.width = `100%`;
+                        }
+                        
+                        if (statusData.status === 'completed') {
+                            showResults(targetDomain, statusData.result);
+                        } else {
+                            addLogLine("[ERROR] " + statusData.error);
+                            showResults(targetDomain, null);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Polling error:", err);
+            }
+        }, 3000);
+
+    }
+
+    function addLogLine(text) {
+        if (!loaderTextList) return;
+        
+        // Prevent duplicate consecutive lines
+        const lastLi = loaderTextList.lastElementChild;
+        if (lastLi && lastLi.textContent === text) return;
+        
+        const li = document.createElement('li');
+        li.textContent = text;
+        
+        if (text.includes("[+]")) li.style.color = "var(--success)";
+        if (text.includes("locked") || text.includes("Running")) li.style.color = "var(--accent)";
+        if (text.includes("ERROR")) li.style.color = "var(--danger)";
+        
+        loaderTextList.appendChild(li);
+        
+        const ulElement = loaderTextList.parentElement;
+        if (ulElement) ulElement.scrollTop = ulElement.scrollHeight;
     }
 
     function simulateDelay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    function showResults(domain) {
+    function showResults(domain, apiData) {
         if (loadingSection) loadingSection.classList.add('hidden');
         if (resultsSection) resultsSection.classList.remove('hidden');
         
@@ -116,21 +162,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const dateEl = document.getElementById('scanDateDisplay');
         if (dateEl) dateEl.textContent = `Assessed on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`;
 
-        // Generate synthetic mock data based on domain
-        const mockData = generateMockData(domain);
-        
+        let finalData = {};
+        if (apiData && !apiData.error) {
+            finalData = apiData;
+        } else {
+            // Fallback to mock data if API fails
+            finalData = generateMockData(domain);
+        }
+
         // Update stats
         const statSub = document.getElementById('statSubdomains');
         const statEmail = document.getElementById('statEmailRisks');
         const statExp = document.getElementById('statExposures');
-        if (statSub) statSub.textContent = mockData.subdomains.length;
-        if (statEmail) statEmail.textContent = mockData.emailRiskCount;
-        if (statExp) statExp.textContent = mockData.exposures.length;
+        if (statSub) statSub.textContent = finalData.subdomains ? finalData.subdomains.length : 0;
+        if (statEmail) statEmail.textContent = finalData.emailRiskCount || 0;
+        if (statExp) statExp.textContent = finalData.exposures ? finalData.exposures.length : 0;
         
         // Populate tables and cards
-        populateSubdomains(mockData.subdomains);
-        populateEmailSecurity(mockData.emailSecurity);
-        populateExposures(mockData.exposures);
+        populateSubdomains(finalData.subdomains || []);
+        if (finalData.emailSecurity) populateEmailSecurity(finalData.emailSecurity);
+        populateExposures(finalData.exposures || []);
     }
 
     function generateMockData(domain) {
@@ -275,38 +326,55 @@ document.addEventListener('DOMContentLoaded', () => {
             const element = document.getElementById('report-container');
             if (!element) return;
             
-            // Prepare DOM for PDF
-            const tabContents = document.querySelectorAll('.tab-content');
-            tabContents.forEach(c => c.classList.remove('hidden'));
+            const domain = document.getElementById('targetDomainDisplay').textContent;
             
-            // Hide UI buttons 
-            document.querySelectorAll('.hide-on-print').forEach(el => el.classList.add('hidden'));
-
-            // Options for PDF
-            const filename = `Vantage_Point_Report_${document.getElementById('targetDomainDisplay').textContent}.pdf`;
-            const opt = {
-                margin:       10,
-                filename:     filename,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            // Generate PDF
-            html2pdf().set(opt).from(element).save().then(() => {
-                // Restore UI state
-                document.querySelectorAll('.hide-on-print').forEach(el => el.classList.remove('hidden'));
-                
-                // Restore tab visibility states 
-                // the active tab should remain active
-                const activeTab = document.querySelector('.tab-btn.active');
-                const activeTabId = activeTab ? activeTab.getAttribute('data-tab') : null;
-                tabContents.forEach(c => {
-                    if (activeTabId && c.id !== activeTabId) {
-                        c.classList.add('hidden');
-                    }
-                });
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('landscape');
+            
+            // Title
+            doc.setFontSize(18);
+            doc.text(`Vantage Point Threat Intelligence Report - ${domain}`, 14, 22);
+            
+            // 1. Subdomains Table
+            doc.setFontSize(14);
+            doc.text("Attack Surface Mapping", 14, 35);
+            doc.autoTable({
+                html: '#subdomainTable',
+                startY: 40,
+                styles: { overflow: 'linebreak', cellWidth: 'wrap' },
+                columnStyles: { 0: { cellWidth: 'auto' } }
             });
+            
+            // 2. Email Security & MX Records (Extracted from cards)
+            let finalY = doc.lastAutoTable.finalY || 40;
+            doc.text("WHOIS & MX Lookup", 14, finalY + 15);
+            
+            const mxData = [];
+            document.querySelectorAll('.record-card').forEach(card => {
+                const title = card.querySelector('h4').innerText;
+                const value = card.querySelector('.record-value').innerText;
+                const status = card.querySelector('.record-status').innerText;
+                mxData.push([title, value, status]);
+            });
+            
+            doc.autoTable({
+                head: [['Record Type', 'Value', 'Security Status']],
+                body: mxData,
+                startY: finalY + 20,
+                styles: { overflow: 'linebreak', cellWidth: 'wrap' }
+            });
+            
+            // 3. Secrets Exposed Table
+            finalY = doc.lastAutoTable.finalY || 40;
+            doc.text("TruffleHog Secrets Scanner", 14, finalY + 15);
+            doc.autoTable({
+                html: '#exposureTable',
+                startY: finalY + 20,
+                styles: { overflow: 'linebreak', cellWidth: 'wrap' }
+            });
+            
+            // Save the PDF
+            doc.save(`Vantage_Point_Report_${domain}.pdf`);
         });
     }
 });

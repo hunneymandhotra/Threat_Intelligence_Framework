@@ -1,14 +1,14 @@
-# Presentation Guide: Threat Intelligence & Passive Reconnaissance Framework Frontend
+# Presentation Guide: Vantage Point Threat Intelligence Framework
 
-This guide is designed to help you present your frontend project. You can adapt this script to suit your presentation style (e.g., PowerPoint slides, live demo, or a mix of both).
+This guide is structured to help you present your full-stack security project. You can adapt this script to suit your presentation style (e.g., PowerPoint slides, live demo, or a mix of both).
 
 ---
 
 ## Slide 1: Title Slide
-**Visual:** The Title of your project, your name, and a professional background (optional).
+**Visual:** The Title of your project, your name, and a professional background.
 **Speaker Notes/Script:**
-> "Hello everyone. Today, I'll be presenting the frontend design for my minor project: the 'Threat Intelligence and Passive Reconnaissance Framework.' 
-> The goal of this tool is to automate the often time-consuming initial phase of security assessments—reconnaissance—by mapping out an organization's digital footprint and identifying common security misconfigurations."
+> "Hello everyone. Today, I'll be presenting my capstone project: 'Vantage Point,' an automated Threat Intelligence and Passive Reconnaissance Framework. 
+> The goal of this full-stack application is to automate the most tedious and time-consuming phase of security assessments—reconnaissance—by mapping out an organization's digital footprint and automatically extracting leaked credentials."
 
 ---
 
@@ -16,90 +16,89 @@ This guide is designed to help you present your frontend project. You can adapt 
 **Visual:** Bullet points highlighting the core issues.
 - Expanding digital footprints mean less visibility.
 - Hidden subdomains increase the attack surface.
-- Unsecured email records lead to phishing/spoofing.
-- Leaked API keys and internal data remain exposed.
+- Hardcoded API keys are frequently left in client-side JavaScript.
+- Devs often forget that "deleted" files still exist in the Wayback Machine.
 
 **Speaker Notes/Script:**
-> "Let's start with the problem. Modern organizations have rapidly expanding digital footprints. This expansion often happens faster than security teams can track, leaving things like forgotten subdomains, unsecured email configurations, and sensitive data—like API keys or internal database credentials—exposed to exploitation. Organizations usually lack the automated visibility to spot these low-hanging fruits before attackers do."
+> "Modern organizations have massive digital footprints. This expansion happens faster than security teams can track, leaving forgotten subdomains, unsecured email configurations, and sensitive data—like AWS keys or internal database credentials—exposed inside JavaScript bundles. What's worse is that even if a developer realizes their mistake and deletes the key, it often remains permanently archived on the Wayback Machine."
 
 ---
 
 ## Slide 3: The Solution Overview
-**Visual:** High-level overview of your tool.
+**Visual:** High-level architectural diagram or feature overview.
 - Automated Intelligence Tool.
-- Streamlined Discovery.
+- Asynchronous Python Engine.
 - Multi-layered Analysis (Attack Surface, Email Security, Data Exposure).
 
 **Speaker Notes/Script:**
-> "To address this, I designed the interface for an automated intelligence tool. It takes a simple input—a target domain—and simulates a multi-layered analysis. The tool provides a clean, single-pane-of-glass dashboard for security analysts to quickly assess the posture of a target."
+> "To solve this, I engineered Vantage Point. It takes a simple input—a target domain—and kicks off a massive, highly concurrent background pipeline. It handles everything from passive DNS enumeration to booting up headless browsers, giving security analysts a clean, single-pane-of-glass dashboard to assess the target."
 
 ---
 
-## Slide 4: Architectural Choices (Why Pure HTML/CSS/JS?)
-**Visual:** Logos of HTML5, CSS3, and JavaScript.
-- Vanilla Tech Stack (HTML/CSS/JS).
-- No Heavy Frameworks (React, Angular).
-- Fast, Portable, and Lightweight.
+## Slide 4: Engineering the Backend (Extreme Optimization)
+**Visual:** Logos of Python, FastAPI, Docker, and Playwright.
+- Asynchronous Orchestration (`asyncio.gather`)
+- Semaphore Throttling to prevent memory spikes.
+- Playwright Network Interception.
 
 **Speaker Notes/Script:**
-> "Before diving into the features, I want to briefly touch upon the architectural choices for the frontend. I deliberately chose a pure vanilla stack—HTML, CSS, and plain JavaScript—rather than a heavy framework like React. 
+> "I want to highlight the backend engineering, because speed was a massive priority. Standard recon tools run sequentially and take hours. I engineered Vantage Point to run concurrently using Python's `asyncio`. 
 > 
-> *Why?* Because security tools often need to be fast, portable, and easily bundled into single executables or simple web servers without requiring complex build steps or node modules. This approach ensures the UI remains lightweight, purely functional, and highly responsive, mimicking the raw feel of a real cyber tool while maintaining a modern 'dark mode' aesthetic familiar to security analysts."
+> To make the Live Site scanning blazing fast, I integrated Playwright headless browsers, but I added strict network interceptors to actively block images, videos, and CSS stylesheets from downloading. By exclusively scraping JavaScript and API endpoints, I slashed the browser wait times from minutes down to seconds."
 
 ---
 
-## Slide 5: Core Features - The Simulation & Dashboard
-**Visual:** Screenshot of the tool scanning or the dashboard loading screen.
-- Reactive terminal-style loader.
-- Dynamic Data Rendering.
+## Slide 5: The Master Security Audit (TruffleHog Integration)
+**Visual:** Docker logo and TruffleHog.
+- Bulk-batching architecture.
+- Centralized `recon_data` volume mounting.
 
 **Speaker Notes/Script:**
-> "When a user inputs a target domain, the UI immediately engages a reactive 'terminal-style' loader. I built this using asynchronous JavaScript to simulate the backend processes—like passive DNS querying and active enumeration.
-> Once the simulation completes, the dashboard dynamically renders the results, giving the analyst immediate statistical overviews—total subdomains found, email misconfigurations, and critical data exposures."
+> "Once all the live assets and historical Wayback Machine files are scraped, the orchestrator triggers the Master Security Audit. Instead of booting up an expensive Docker container for every single subdomain—which would crush the system's memory—I refactored the pipeline to bulk-batch everything. 
+> The orchestrator aggregates thousands of files into a single directory, mounts it into one master TruffleHog Docker container, and performs deep regex entropy analysis across the entire domain simultaneously."
 
 ---
 
-## Slide 6: Deep Dive - Multi-Layered Analysis Tabs
-**Visual:** Screenshots showing the three different tabs.
-- **Attack Surface Mapping:** passive DNS and active enumeration results.
-- **Email Security Verification:** SPF, DKIM, and DMARC statuses.
-- **Sensitive Data Exposure:** Matched snippets and severity rankings.
+## Slide 6: The Frontend Dashboard
+**Visual:** Screenshot showing the three different tabs.
+- **Attack Surface:** Subdomains and IP Concentration (CDN vs Origin).
+- **Security Check:** SPF, DKIM, and DMARC statuses.
+- **Exposures:** Matched secrets and API keys.
 
 **Speaker Notes/Script:**
-> "The core of the dashboard is divided into three analytical tabs managed dynamically via JavaScript:
+> "All of this complex backend logic is piped into a pristine, vanilla HTML/JS dashboard. The frontend polls the FastAPI server and dynamically renders the results.
 > 
-> 1.  **Attack Surface Mapping:** This tab displays a reactive table of discovered subdomains, associated IPs, and server statuses.
-> 2.  **Email Security Verification:** Here, the tool visually flags configurations for SPF, DKIM, and DMARC, clearly indicating if a domain is vulnerable to email spoofing.
-> 3.  **Sensitive Data Exposure:** This section highlights the results of simulated automated scraping. It flags endpoints where pattern-matching algorithms detected leaked API keys or hardcoded metadata, color-coded by severity."
+> 1.  **Attack Surface Mapping:** Displays discovered subdomains, and more importantly, the IP Concentration—flagging exactly which servers are exposed and which are hiding behind CDNs.
+> 2.  **Email Security Verification:** Visually flags weak DMARC/SPF configurations.
+> 3.  **Data Exposure:** Highlights the leaked API keys or hardcoded metadata found by TruffleHog, color-coded by severity."
 
 ---
 
-## Slide 7: Reporting Feature
+## Slide 7: Professional PDF Reporting
 **Visual:** Screenshot of the "Download Report" button or a snippet of the generated PDF.
-- PDF Generation using `html2pdf.js`.
+- Vector-based PDF Generation using `jsPDF`.
 - Actionable, client-ready reports.
 
 **Speaker Notes/Script:**
-> "Finally, a crucial requirement for any recon tool is reporting. I integrated a lightweight library called `html2pdf.js` to allow users to generate a comprehensive, well-drafted PDF security report directly from the browser. The script formats the currently active tab and core statistics into a clean document, completely handling the client-side export without needing a backend rendering engine."
+> "Finally, reporting is critical for any security analyst. I integrated `jsPDF` to generate a professional, vector-based PDF report directly from the browser. It perfectly wraps long domain strings and parses the JSON results into clean, readable tables without relying on bulky server-side PDF generators."
 
 ---
 
-## Slide 8: Conclusion & Next Steps
+## Slide 8: Conclusion
 **Visual:** "Thank You" or "Q&A".
-- Future integration with a real Python/Go backend.
-- Expanding the rulesets.
 
 **Speaker Notes/Script:**
-> "In conclusion, the frontend successfully demonstrates a robust, reactive dashboard for threat intelligence. While currently powered by a mock-data simulation layer in JavaScript, the UI is decoupled and fully prepared to ingest real JSON payloads from a live Go or Python reconnaissance engine in the future. 
+> "In conclusion, Vantage Point successfully bridges the gap between raw, complex command-line hacking tools and a polished, enterprise-ready dashboard. It is scalable, containerized, and blazing fast. 
 > 
-> Thank you. I’d be happy to take any questions or walk you through a live demonstration of the UI."
+> Thank you. I’d be happy to take any questions or walk you through a live demonstration of the tool scanning a real target."
 
 ---
 
-## Live Demo Tips (If Applicable)
+## Live Demo Tips
 If you are doing a live demo, structure it like this:
-1.  **Open the tool:** Show the clean input screen.
-2.  **Enter a target:** Type `example.com` and hit "Start Analysis".
-3.  **Pause during loading:** Comment on the terminal animations and explain what "processes" it's simulating (Passive DNS, etc.).
-4.  **Navigate the Tabs:** After it loads, click through the three tabs and explain what the mock data represents. Point out the color coding (Critical = Red, etc.).
-5.  **Generate PDF:** End the demo by clicking the "Download Report" button and opening the PDF to show the final output.
+1.  **Start Docker:** Show that the backend is running via `docker compose`.
+2.  **Open the tool:** Show the clean input screen on `localhost:8000`.
+3.  **Enter a target:** Type a domain and hit "Start Analysis".
+4.  **Check Terminal:** Briefly pull up the Docker logs to visually show the audience the Python `asyncio` engine processing dozens of subdomains simultaneously.
+5.  **Navigate the Tabs:** After it loads on the UI, click through the three tabs.
+6.  **Generate PDF:** End the demo by clicking the "Download Report" button and opening the PDF to show the final output.

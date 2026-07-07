@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         let jobId = null;
         try {
-            const response = await fetch('http://localhost:8000/api/analyze', {
+            const response = await fetch('/api/analyze', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ domain: targetDomain })
@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let progressPercent = 10;
         const pollInterval = setInterval(async () => {
             try {
-                const res = await fetch(`http://localhost:8000/api/status/${jobId}`);
+                const res = await fetch(`/api/status/${jobId}`);
                 if (res.ok) {
                     const statusData = await res.json();
                     
